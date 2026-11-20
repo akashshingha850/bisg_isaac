@@ -1,6 +1,6 @@
 ---
 name: jetson-deploy
-description: Deploy the ROS/ZED/vehicle containers to a Jetson, flash and parameterise the Pixracer, run the bench and preflight checklists, pull logs after a flight. Use for anything that touches real hardware.
+description: "The real drone: deploy the containers to the Jetson Orin NX (`./bisg drone up`, `docker/zed/build.sh jetson`), flash and parameterise the Pixracer, bench and preflight checklists, pull flight logs. Use for anything that touches real hardware."
 ---
 
 # jetson-deploy

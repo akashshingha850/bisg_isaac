@@ -1,6 +1,6 @@
 ---
 name: zed-contract
-description: Add, rename or verify a sensor topic/frame in the vehicle interface contract; make the Isaac camera rig match the ZED ROS 2 wrapper; run the contract checker. Use for any change to topics, TF frames, camera_info, or when comparing sim vs real ZED output.
+description: "The vehicle interface contract (`docs/interface-contract.md`): add, rename or verify a topic, TF frame, namespace or camera_info; keep the Isaac camera rig and the ZED wrapper output identical; run `tests/check_contract.py`. Use for any change to topics/frames or when comparing sim vs real sensor output."
 ---
 
 # zed-contract

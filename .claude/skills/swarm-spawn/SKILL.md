@@ -1,6 +1,6 @@
 ---
 name: swarm-spawn
-description: Add or remove drone N in a sim scenario — vehicles list, PX4 instance/port derivation, per-drone MAVROS/vehicle compose services via scripts/gen_compose.py, fleet manager registration, VRAM budget update. Use when the user wants more or fewer drones or a new swarm scenario.
+description: "More than one drone (Phase 6): add or remove drone N in a scenario (`configs/*_iris_*`), PX4 instance/port derivation, per-drone MAVROS/compose services via `scripts/gen_compose.py`, fleet manager registration, VRAM budget. Use when the user wants more or fewer drones or a swarm scenario."
 ---
 
 # swarm-spawn

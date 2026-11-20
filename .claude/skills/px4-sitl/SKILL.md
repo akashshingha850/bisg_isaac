@@ -1,6 +1,6 @@
 ---
 name: px4-sitl
-description: PX4 SITL inside the sim container — instance/port/sys-id math, startup scripts, param files, commander and EKF2 status checks, offboard/failsafe rejections. Use when PX4 won't connect to Pegasus or MAVROS, or a mode/arming request is refused.
+description: "PX4 SITL inside the sim container: instance/port/sys-id math, startup scripts, param files (`docker/sim/px4/*.params`, ekf2_vio_flow_range, GPS-denied EKF2), commander and EKF2 status, arming/mode/offboard/failsafe rejections, PX4 not connecting to Pegasus. Use when touching PX4 params or EKF2, or when PX4 refuses, will not arm or will not connect."
 ---
 
 # px4-sitl

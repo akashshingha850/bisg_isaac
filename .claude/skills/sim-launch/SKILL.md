@@ -1,6 +1,6 @@
 ---
 name: sim-launch
-description: Start, stop, restart and diagnose the Isaac Sim + Pegasus + PX4 SITL stack (compose profiles sim / sim-headless), tail its logs, reset caches. Use when the user says start/stop/restart the sim, sim won't boot, black window, or headless run.
+description: "Isaac Sim + Pegasus + PX4 stack: start/stop/restart (`./bisg up|all|down`, sim / sim-headless profiles), boot problems, black window, headless/web/webrtc view, logs, caches; sim speed (RTF, slow sim, performance, `./bisg debug perf`); which world/scenario runs (`docker/sim/sim.yaml`, `outdoor.yaml`, `configs/*.yaml`, Warehouse, Rivermark, spawn pose, lighting) and the launcher (`docker/sim/launcher/`). Use for any sim run, sim config or sim performance question."
 ---
 
 # sim-launch
@@ -13,7 +13,8 @@ Real commands live in `docs/runbook-sim.md`; this is the checklist Claude follow
    - Full stack (the usual case): `./bisg all headless` = sim + PX4 bridge (MAVROS) + ros. Default world is the Warehouse, GPS-denied (`docker/sim/sim.yaml`), so PX4 is only ready once ZED odometry reaches EKF2.
    - GUI: `./bisg up gui`   headless: `./bisg up headless`   (both wait for PX4 ready; `--no-wait` to skip)
    - no argument: view and scenario come from `config/bisg.conf` (`SIM_VIEW`, `SIM_SCENARIO`); `./bisg config` shows the resolved values (docs/configuration.md)
-   - scenario override: `./bisg up headless -c headless_fast` (name in `docker/sim/configs/` or a path)
+   - scenario override: `./bisg up headless -c headless_fast` (name in `docker/sim/configs/` or a path); full stack: `SIM_SCENARIO=<path> ./bisg all headless` (an exported `SIM_CONFIG` is ignored, todo.md)
+   - outdoor photorealistic world: `SIM_SCENARIO=/workspace/docker/sim/outdoor.yaml` (Isaac's Rivermark, `world: assets://...`; first boot downloads ~0.9 GB, the first minutes run at RTF 0.03 while shaders compile so start the ZED by hand with `./bisg zed up`; steady RTF ~0.4 vs Warehouse ~0.6-0.7)
    - watch a headless run: `./bisg up web` (browser view on TCP `SIM_WEB_PORT`, survives a VS Code/SSH tunnel) or `./bisg up webrtc` (interactive WebRTC, needs UDP 47998 → LAN/Tailscale only); `gui+webrtc` gives you both halves, `./bisg view` prints the URLs. Never use a stream for a timing/regression run — both force rendering on. docs/remote-access.md.
    - shell: `./bisg shell` (running sim) / `./bisg shell ros`
    - real ZED SDK in the sim: `./bisg up headless`, then `./bisg zed up` / `./bisg zed check` (skill `zed-sdk`; needs `./bisg zed build` once). Restart the sim whenever the wrapper restarts.

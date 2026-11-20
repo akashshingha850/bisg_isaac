@@ -1,6 +1,6 @@
 ---
 name: mavros-ops
-description: Launch and operate MAVROS for drone N (namespace, fcu_url, tgt_system), OFFBOARD state machine, setpoint and odometry topics, QoS, timesync/use_sim_time. Use when writing or debugging anything that talks to PX4 through MAVROS.
+description: "MAVROS and the PX4 bridge (`docker/px4-bridge/`, `./bisg px4-bridge|mavros`, mavros_lean.yaml): namespaces, fcu_url, tgt_system, OFFBOARD state machine, setpoints, odometry in/out, QoS, timesync/use_sim_time, flying a test (`tests/mav_offboard.py`, `vio_flight.py`). Use when writing, running or debugging anything that talks to PX4 over MAVROS/MAVLink."
 ---
 
 # mavros-ops

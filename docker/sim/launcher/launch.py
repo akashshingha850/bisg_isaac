@@ -39,7 +39,7 @@ def expand_locator(cfg, path):
     here = os.path.dirname(path)
 
     def where(p):
-        return p if os.path.isabs(p) else os.path.normpath(os.path.join(here, p))
+        return p if os.path.isabs(p) or "://" in p else os.path.normpath(os.path.join(here, p))   # URLs as given
     bases = [cfg.pop(k) for k in ("scenario", "vehicle") if cfg.get(k)]
     for k in ("scenario", "vehicle"):
         cfg.pop(k, None)
@@ -356,6 +356,9 @@ class WebView:
 
 def resolve_world(world_cfg):
     usd = world_cfg.get("usd_path")
+    if usd and usd.startswith("assets://"):   # the Isaac asset library of the running Isaac version
+        from isaacsim.storage.native import get_assets_root_path  # noqa: WPS433
+        return get_assets_root_path() + "/" + usd[len("assets://"):]
     if usd:
         return usd
     preset = world_cfg.get("preset", "Curved Gridroom")

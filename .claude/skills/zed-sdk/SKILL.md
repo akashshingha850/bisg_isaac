@@ -1,6 +1,6 @@
 ---
 name: zed-sdk
-description: Run, check and debug the REAL ZED SDK + zed_wrapper against the sim's ZED Mini twin , build the Stereolabs Isaac extension, and port the same setup to the Jetson. Use when the user asks about the ZED SDK in Isaac Sim, depth/point cloud/odometry from the real SDK, "SDK vs emulated", ZED extension builds, or sim-to-hardware parity for the ZED Mini.
+description: "Everything ZED: `docker/zed/zed.yaml` (the only ZED config: depth mode, resolution, tracking, mapping, AI modules), the real ZED SDK + zed_wrapper on the Isaac ZED Mini twin, the PX4 bridge (odometry restamp/latency, obstacle distance, health), QGC video, `./bisg zed plan|set|up|status|check|test`, ZED performance/optimisation, extension builds, sim-to-Jetson ZED parity. Use for any ZED question, setting or change."
 ---
 
 # zed-sdk
@@ -33,6 +33,10 @@ Stereolabs'
 - The SDK reads the streamed ZED Mini IMU rolled 90 deg: keep `set_gravity_as_origin: false` in the zed.yaml `sim:` block, or the spatial map comes out rolled.
 - Intrinsics come from the extension's lens (HD720 `fx` 529.8), not the real unit: consumers read `camera_info`.
 - One odometry source per run: the wrapper (`vio_mock` and `./bisg vehicle` were removed 2026-10-07). SDK odometry reaches PX4 through the bridge's `odometry` module (`restamp: true` in sim: PX4 runs on `/clock`, the wrapper on wall time — B17); on in the sim since 2026-10-15 (GPS-denied default). After any change to odometry/restamp: `./bisg zed test`, then `./bisg vio check`.
+- Topic names are the SDK 5.4.1 ones (`left/color/rect/image`, not `image_rect_color`).
+- A new bridge module (`zed_stack/bridge/`) needs a case in `tests/zed_bridge_fake.py`; run `./bisg zed test` (no sim).
+- `services.px4_bridge.odometry.restamp_latency_ms` (sim) is wall-clock latency x RTF, calibrated at RTF ~0.6 (Warehouse; 100 ms). It does not scale linearly: Rivermark (`outdoor.yaml`, RTF 0.38) left only -10 ms residual with 100 (vio check PASS 2026-11-20), so one value serves both. Recheck with `./bisg vio check` when RTF moves a lot.
+- Cost: the wrapper uses ~5 % of the GPU next to Isaac (2026-11-20, NEURAL_PLUS, RTX 4500); it is not what limits sim RTF.
 - Disk: Docker's data-root is `/opt/docker-data` (1.3 TB free); packman needs ~12 GB (cache `~/.cache/packman` on `/`, override with `PACKMAN_CACHE`).
 
 ## Diagnose

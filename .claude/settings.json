@@ -1,0 +1,20 @@
+{
+  "enabledPlugins": {
+    "academic-research-skills@academic-research-skills": false,
+    "egm@egm": false
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/skill_reminder.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: sim-regression
-description: Run the headless sim regression (smoke takeoff, square mission, contract check, swarm scenarios), add a scenario, interpret JUnit output and triage flaky failures. Use when the user says run the tests, add a test, or CI is red.
+description: "Tests and gates: `./bisg smoke`, `tests/vio_flight.py`, `tests/zed_depth_box.py`, `./bisg vio check|bench`, `./bisg zed test`, check_contract, mission_square, multi-drone smoke; which gates to run after a pin/API/ZED/EKF2 change, how to read results, flaky or failing tests, adding a test. Use whenever running, adding or interpreting a test or verifying a change in the sim."
 ---
 
 # sim-regression

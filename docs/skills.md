@@ -5,6 +5,13 @@ Two meanings, both covered here:
 1. **Competencies** a person needs per phase (so you can plan what to learn or delegate).
 2. **Claude Code skills** in `.claude/skills/` — reusable procedures Claude follows for this repo.
 
+How Claude picks them (2026-11-20): it matches the request against each skill's `description`, so a description must
+use the words a request uses (RTF, `zed.yaml`, world, gates...), not only trigger phrases. CLAUDE.md keeps only rules and
+the task → skill table; the know-how lives in the skills (when CLAUDE.md duplicated it, skills were almost never loaded).
+Backstop: `.claude/hooks/skill_reminder.sh` (PreToolUse, Edit|Write) reminds Claude to load the skill that owns an edited
+path. `.claude/settings.json` turns off the plugins this repo does not use (academic-research-skills, egm);
+`.claude/settings.local.json` (per machine, git-ignored) hides the claude.ai-synced plugins (`syncClaudeAiPlugins: false`).
+
 ## 1. Competencies by phase
 
 | Phase | Must know | Nice to have | Pointers |

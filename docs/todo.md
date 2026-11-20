@@ -71,6 +71,13 @@ ambient 2), GPS-denied by default (ZED VIO + LW20 + PMW3901 + baro). `./bisg vio
 - [ ] MAVROS segfault ~3 s after connecting (once, 2026-10-15; the container now restarts): cause unknown
 
 ## Now — sim / host
+- [x] Outdoor world (2026-11-20): `docker/sim/outdoor.yaml` = sim.yaml in Isaac's Rivermark (`world: assets://...`, new in
+  launch.py; spawn (-2, 2, 5.86)). Opt-in: `SIM_SCENARIO=/workspace/docker/sim/outdoor.yaml ./bisg all headless`. vio_flight PASS
+  (6.8 / 2.8 / 8.1 cm) and `./bisg vio check` PASS (EV latency residual -10 ms with the Warehouse's 100 ms, velocity scale
+  1.001/1.005, EKF2 horiz max 0.055 m; /opt/docker-archive/vio_bench/20261120-211009-stallman2); RTF 0.38 with the ZED wrapper (Warehouse 0.68 same box). Its first minutes run at RTF 0.03
+  (shader compile of the new materials), so the 90 s ZED-port wait gave up: `./bisg zed up` by hand once sim is ready
+- [ ] `SIM_CONFIG=... ./bisg up` is ignored (SIM_CONFIG is not a conf key, so `BISG_SRC[SIM_CONFIG]` is never `environment`
+  and SIM_SCENARIO wins, launch.sh ~53); `SIM_SCENARIO=...` works
 - [ ] Not yet run in Isaac: `SIM_SCENARIO=single_iris ./bisg up gui` (window floating, chase pane, RTF with the chase camera)
 - [ ] Not yet run after the autostart fix: a plain `./bisg all headless` that starts the wrapper + RViz by itself
 - [ ] ZED twin at 15 fps (RTF 0.66) needs a depth fix before it can be the default (depth −40 mm FAIL); `launch.sh` claims an exported
