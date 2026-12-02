@@ -51,3 +51,6 @@ either wrapper. Re-validated on Workstation A (rollback image `bisg/zed:desktop-
 smoke PASS; `vio_flight` PASS (2.5 / 2.2 / 8.1 cm); `./bisg vio check` 4 of 5 flights clean (`--reps 3` PASS, EKF2 horiz max
 0.058-0.124 m; one earlier single flight FAIL on one SDK pose jump of 0.31 m); `zed_depth_box` -16.5..-37.6 mm depending on the sim
 boot (old wrapper -21..-27 mm on another boot): the offset is fixed within a boot and moves between boots, not a wrapper effect.
+After the merge into main (GEN_3 + streamed high-rate IMU, Manhattan compass, `EKF2_EV_CTRL 4`): smoke PASS; `vio_flight` PASS
+(3.6 / 1.4 / 5.4 cm); `./bisg vio check --reps 3` PASS (EKF2 horiz max 0.049-0.070 m, latency +5 ms, scale 0.998/1.005;
+/opt/docker-archive/vio_bench/20261202-091317-stallman2). `zed_depth_box` -22..-35 mm on one boot (flaky at the 30 mm limit, todo).

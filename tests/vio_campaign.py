@@ -5,7 +5,7 @@ ZED VIO calibration + benchmark + ablation campaign on THIS machine (docs/vio.md
 For every flight (configs x reps from tests/vio_bench.yaml, interleaved per repetition):
   1. fresh sim: `./bisg down`, `./bisg all <view>` (the ZED SDK connects once per sim run, B18; its errors persist in a run)
   2. wait until the zed-bridge reports `odometry ok`; a wrapper that dies (R9) or never connects is an infra failure: restart, retry
-  3. set the config's PX4 params live and read them back; wait until EKF2 fuses the ZED (cs_ev_vel + cs_ev_yaw): never fly without VIO
+  3. set the config's PX4 params live and read them back; wait until EKF2 fuses the ZED (cs_ev_vel, + cs_ev_yaw if EKF2_EV_CTRL fuses yaw): never fly without VIO
   4. tests/vio_bench.py in bisg-ros (OFFBOARD profile: hover, altitude steps, legs, yaw steps, yawed legs, square, hover, land)
   5. copy the PX4 log, tests/vio_eval.py on it (vio_eval.json, series.csv, topics.npz; vio_eval.png if matplotlib works)
 Then tests/vio_report.py -> summary.md / summary.json / summary.csv / figures/*.svg and the verdict (exit 0 = PASS).
@@ -181,13 +181,17 @@ def set_params(params):
 
 
 def wait_ev(cfg):
+    # EV yaw is required only when EKF2_EV_CTRL asks for it (bit 3): raptor.params uses 4 (velocity only, magnetometer yaw)
+    ctrl = first(r"EKF2_EV_CTRL\s*\[[^\]]*\]\s*:\s*(\d+)", px4("param show EKF2_EV_CTRL"))
+    need = ["cs_ev_vel"] + (["cs_ev_yaw"] if not ctrl or int(ctrl) & 8 else [])
+
     def fused():
         out = px4("listener estimator_status_flags -n 1")
         flags = dict(re.findall(r"(cs_ev_\w+):\s*(True|False)", out))
-        return flags if flags.get("cs_ev_vel") == "True" and flags.get("cs_ev_yaw") == "True" else None
+        return flags if all(flags.get(k) == "True" for k in need) else None
     flags = poll(fused, cfg["timeouts_s"]["ekf_ev"], 5)
     if not flags:
-        raise Infra("EKF2 does not fuse the ZED (cs_ev_vel/cs_ev_yaw false): not flying without VIO")
+        raise Infra(f"EKF2 does not fuse the ZED ({'/'.join(need)} false): not flying without VIO")
     return {k: v == "True" for k, v in flags.items()}
 
 
