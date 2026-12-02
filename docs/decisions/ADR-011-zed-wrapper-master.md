@@ -1,6 +1,6 @@
 # ADR-011 — zed-ros2-wrapper pinned to an upstream master commit, not a release tag
 
-Status: accepted (2026-10-21); to be revisited when a wrapper release contains `cd8bf73`
+Status: accepted (2026-10-21); superseded 2026-12-02 by the release pin `v5.6.0` (update below)
 
 ## Context
 The wrapper was pinned to the tag matching the SDK (`v${ZED_SDK}` = `v5.4.1`). In the sim it aborts with R9 (`can't compare times
@@ -30,3 +30,14 @@ Upstream fixed it in PR #460 (`cd8bf73`, merged 2026-10-07 as `b19902d`, master 
   `tests/zed_depth_box.py` (`single_iris_vio`) PASS, front face −22.9 mm (−26 mm on v5.4.1); `./bisg zed test` OK; no R9 with spatial mapping on.
 - The Jetson image (`docker/zed/build.sh jetson`) must be rebuilt from the same commit.
 - Back to a tag when Stereolabs releases one containing `cd8bf73` (v5.5.1+); moving to SDK 5.5 is a separate decision.
+
+## Update 2026-12-02 — back to a release: `v5.6.0`
+Release `v5.6.0` (2026-11-17, `1aa4249`) contains `cd8bf73` (R9) and PR #463 (`60f78bd`, positional tracking started with a warning
+code). `ZED_WRAPPER_REF=v5.6.0`, submodule URL back to stereolabs (the fork is only for PRs). SDK stays 5.4.1 (the wrapper needs
+>= 5.0.7); its SDK 5.6 features (motion prior, NEURAL_MAX, ...) stay unavailable. The upstream build script now starts from the
+`devel` base (GL runtime added by its Dockerfile); `build.sh` still passes `--cuda 12.8`. New param `simulation.self_calib` (default
+false) replaces `general.self_calib` in the sim: no effect for us, the SDK logs "Self Calibration Disabled" for the Isaac stream with
+either wrapper. Re-validated on Workstation A (rollback image `bisg/zed:desktop-60f78bd`): `./bisg zed test` bridge + mosaic PASS;
+smoke PASS; `vio_flight` PASS (2.5 / 2.2 / 8.1 cm); `./bisg vio check` 4 of 5 flights clean (`--reps 3` PASS, EKF2 horiz max
+0.058-0.124 m; one earlier single flight FAIL on one SDK pose jump of 0.31 m); `zed_depth_box` -16.5..-37.6 mm depending on the sim
+boot (old wrapper -21..-27 mm on another boot): the offset is fixed within a boot and moves between boots, not a wrapper effect.

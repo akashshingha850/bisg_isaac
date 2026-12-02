@@ -23,3 +23,8 @@ machine can fetch, so Workstation B could not `git submodule update`. We have no
 - M18 is closed: the pinned history no longer depends on the PR ref surviving upstream.
 - Rebasing onto an upstream tag is unchanged (`docs/sources.md`), plus a force-push of `local` to the fork; a tag bump still needs
   a `docs/plan.md` §4 update.
+
+## Update 2026-12-02 — pin `local-e51b9a3`
+The submodule and `bisg/sim:6.0.0` (built 2026-10-28) had moved to `e51b9a3` = `08c9954` + upstream main merged (dev_6.0.1:
+`PegasusOptimized` airframe USD and an optimized Box-with-Cylinders world; no change to `Multirotor` or the per-step Python, so
+`pegasus_fast` still patches the same methods). `PEGASUS_TAG` followed on 2026-12-02. `e51b9a3` is on the fork's `local`.
