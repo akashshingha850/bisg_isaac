@@ -165,7 +165,7 @@ streaming starts: fx = 529.8 px at HD720, the same as the wrapper's `camera_info
 - Extension: `docker/zed/zed-isaac-sim` @ `v5.2.1` (`529e538`; a branch upstream, so the SHA is the pin), fetched by
   `scripts/fetch_sources.sh`, built by `docker/zed/build_isaac_ext.sh`. v5.2.x declares Kit 110.1.2 (Isaac Sim 6.0.1); our
   base image is 6.0.0 (Kit 110.1.1), so the build script widens the load gate to both. Moving `ISAAC_TAG` to 6.0.1 removes that patch.
-- ZED SDK `5.4.1` (the extension needs >= 5.4.1 on the receiving side), `zed-ros2-wrapper` master `b19902d` (ADR-011: R9 fix).
+- ZED SDK `5.4.1` (the extension needs >= 5.4.1 on the receiving side), `zed-ros2-wrapper` `v5.6.0` (ADR-011: R9 fix).
 - Stereolabs docs: [Isaac Sim integration](https://docs.stereolabs.com/docs/integrations/isaac-sim/),
   [old extension (< 4.0)](https://docs.stereolabs.com/docs/integrations/isaac-sim/old-version-of-the-zed-extension-for-isaac-sim),
   [depth sensing](https://docs.stereolabs.com/docs/tutorials/depth-sensing),

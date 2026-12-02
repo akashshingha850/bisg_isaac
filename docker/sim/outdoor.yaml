@@ -1,0 +1,22 @@
+# Outdoor variant of sim.yaml: the same drone, PX4 params and sensors, in Rivermark, the photorealistic outdoor
+# town/riverside of the Isaac asset library (the only outdoor scene it ships). Opt-in, the Warehouse stays the default:
+#   ./bisg up headless -c /workspace/docker/sim/outdoor.yaml     (one run, sim only)
+#   SIM_SCENARIO=/workspace/docker/sim/outdoor.yaml ./bisg all headless   (one run, full stack)
+#   SIM_SCENARIO=/workspace/docker/sim/outdoor.yaml in docker/.env  (this machine)
+# Same keys and rules as sim.yaml (read its header).
+
+scenario: configs/raptor_scenario.yaml
+vehicle: assets/vehicles/raptor/raptor.yaml
+model: assets/vehicles/raptor/raptor.usd
+world: assets://Isaac/Environments/Outdoor/Rivermark/rivermark.usd   # assets:// = Isaac asset library of the running Isaac
+px4_params: [raptor]                           # GPS-denied like sim.yaml (raptor.params holds the mode)
+
+light_scale: 1.0                               # as authored: sky DomeLight + 495 street/interior lamps
+ambient_light: null
+
+# Rivermark (probed 2026-11-20, PhysX raycasts): Z-up, metres, 12125 meshes, 4812 colliders, ~0.9 GB, first load ~7 min
+# (download into isaac-cache-main), then ~20 s. Ground z 5.1..6.8 over x,y -150..150 (gentle slope, roofs at 9.5 in the
+# NE corner). Around the spawn: x -6..6, y -6..6 ground 5.70..5.97, open sky overhead.
+spawn:
+  position: [-2.0, 2.0, 5.89]                  # ground 5.75 + 0.14 rest height (raptor.yaml)
+  yaw_deg: 0.0

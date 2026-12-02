@@ -8,7 +8,7 @@
 scenario: configs/raptor_scenario.yaml         # app, render, physics, PX4 airframe
 vehicle: assets/vehicles/raptor/raptor.yaml    # the `vehicles:` entry: spawn pose, ZED/ToF mounts, chase cam
 model: assets/vehicles/raptor/raptor.usd       # drone USD for every vehicle without its own usd_path (null = the vehicle's `model:`)
-world: Warehouse                               # Pegasus preset name (pegasus.simulator.params.SIMULATION_ENVIRONMENTS) or a .usd path
+world: Warehouse                               # Pegasus preset name (pegasus.simulator.params.SIMULATION_ENVIRONMENTS) or a .usd path / URL (assets://... = Isaac asset library)
 px4_params: [raptor]   # docker/sim/px4/<name>.params, the drone's one file: CP off, sim rate gains, lever arms and the real drone's
                        # GPS-denied mode (baro height, LW20, ZED VIO velocity + yaw, flow; docs/range-flow.md), the yaw held by the
                        # zed-bridge's Manhattan compass (zed.yaml sim: heading; docs/vio-drift.md)
@@ -48,7 +48,7 @@ drop:                                          # parts inside the kept assets (p
 # Back to Simple Room (default until 2026-10-17): world: Simple Room, light_scale: 1.0, ambient_light: null, keep_only: null,
 # spawn z -0.66.
 spawn:                                         # first vehicle's start pose (overrides its `position` / `yaw_deg`)
-  position: [-2.5, 0.0, 0.11]                  # world ENU m: floor 0.00 + 0.11 rest height (raptor.yaml). PX4's map origin = here
+  position: [-2.5, 0.0, 0.14]                  # world ENU m: floor 0.00 + 0.14 rest height (raptor.yaml). PX4's map origin = here
   yaw_deg: 0.0                                 # facing +x, along the hall
 
 # objects: static cuboids added to the world (world.objects, launch.py spawn_objects), e.g.

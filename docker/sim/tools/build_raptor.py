@@ -96,7 +96,7 @@ for p in prims:
         prims.PruneChildren()
 print(f"[build] visual from {raw_root}; dropped {dropped}")
 
-# collision: one solid cylinder per duct, invisible (purpose=guide)
+# collision: one solid cylinder per duct + one foot per leg, invisible (purpose=guide)
 col = cfg["collision"]
 zc, h = 0.5 * (col["z_bottom"] + col["z_top"]), col["z_top"] - col["z_bottom"]
 UsdGeom.Xform.Define(stage, "/vehicle/body/collision")
@@ -108,6 +108,22 @@ for i, (fx, fy) in enumerate(cfg["motors"]["positions"]):
     cyl.AddTranslateOp().Set(rel([fx, fy, zc]))
     cyl.GetPurposeAttr().Set(UsdGeom.Tokens.guide)
     UsdPhysics.CollisionAPI.Apply(cyl.GetPrim())
+for i, (fx, fy, zb) in enumerate(col.get("legs", [])):
+    foot = UsdGeom.Cylinder.Define(stage, f"/vehicle/body/collision/leg{i}")
+    foot.CreateAxisAttr("Z")
+    foot.CreateRadiusAttr(float(col["leg_foot_radius"]))
+    foot.CreateHeightAttr(float(col["leg_foot_height"]))
+    foot.AddTranslateOp().Set(rel([fx, fy, zb + 0.5 * col["leg_foot_height"]]))
+    foot.GetPurposeAttr().Set(UsdGeom.Tokens.guide)
+    UsdPhysics.CollisionAPI.Apply(foot.GetPrim())
+    # shortcut: the CAD visual has the old short legs, so draw each leg as one grey strut; drop this once the visual is re-exported
+    top = col["z_bottom"]
+    strut = UsdGeom.Cylinder.Define(stage, f"/vehicle/body/visual_legs/leg{i}")
+    strut.CreateAxisAttr("Z")
+    strut.CreateRadiusAttr(0.006)
+    strut.CreateHeightAttr(float(top - zb))
+    strut.AddTranslateOp().Set(rel([fx, fy, 0.5 * (top + zb)]))
+    strut.CreateDisplayColorAttr([Gf.Vec3f(0.55, 0.55, 0.57)])
 
 # --- rotors + revolute joints --------------------------------------------------------------------------------------------
 rz = cfg["motors"]["z"]
@@ -132,13 +148,14 @@ for i, (fx, fy) in enumerate(cfg["motors"]["positions"]):
 stage.GetRootLayer().Save()
 
 # --- numbers for the scenario ------------------------------------------------------------------------------------------
-bottom = com[2] - col["z_bottom"]
+bottom = com[2] - min([col["z_bottom"]] + [leg[2] for leg in col.get("legs", [])])  # lowest contact: duct or leg foot
 s = cfg["sensors"]
 summary = {
     "mass_kg": round(M, 4), "com_cad_flu": com.round(4).tolist(), "inertia_diag": I.round(6).tolist(),
     "rest_height_m": round(float(bottom), 4),
     "zed_mount_xyz": (np.array(s["zed_camera_link"]) - com).round(4).tolist(),
     "tof_mount_xyz": (np.array(s["tof"]) - com).round(4).tolist(),
+    "flow_mount_xyz": (np.array(s["flow"]) - com).round(4).tolist() if "flow" in s else None,
     "motors_body_xy": [(np.array(p) - com[:2]).round(4).tolist() for p in cfg["motors"]["positions"]],
 }
 json.dump(summary, open(os.path.join(args.out, "raptor_summary.json"), "w"), indent=1)

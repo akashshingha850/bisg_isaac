@@ -139,8 +139,10 @@ ambient 2), GPS-denied by default (ZED VIO + LW20 + PMW3901 + baro). `./bisg vio
   `sensors_image_sync` on (sim), `pub_ts != TIMEZERO_ROS` throws. A wrapper bug, fixed upstream in PR #460 (`cd8bf73`), in no
   release yet: the wrapper is pinned to master `b19902d` (`ZED_WRAPPER_REF`), SDK stays 5.4.1. Gate on it: `./bisg smoke` PASS,
   `vio_flight --alt 1.2 --side -1.0` PASS (1.9 / 3.5 / 2.2 cm), `zed_depth_box` PASS (−22.9 mm, was −26), `./bisg zed test` OK.
-- [ ] Back to a wrapper **tag** once Stereolabs releases one containing `cd8bf73` (v5.5.1+); rebuild the Jetson image from the pin
-  (`docker/zed/build.sh jetson`) before the next hardware run.
+- [x] Back to a wrapper **tag**: `v5.6.0` (2026-12-02, ADR-011 update; gates on Workstation A there)
+- [ ] Rebuild the Jetson image from `v5.6.0` (`docker/zed/build.sh jetson`) before the next hardware run
+- [ ] `zed_depth_box` front-face offset moves between sim boots (-17 to -38 mm, tol 30): find why (render, depth model warm-up) or
+  widen the gate with a note
 - [x] **Streamed ZED Mini IMU 90 deg rolled — fixed 2026-10-22.** Cause: the ZED_M asset (extension v5.2.1, same in v5.3.0;
   ZED_2i too) authors `Imu_Sensor` at orient (w, x, y, z) = (0.5, 0.5, −0.5, −0.5), while the stream conversion expects it aligned
   with the camera body. `zed_sdk_rig.py` sets it body-aligned (`STREAM_IMU_RPY`, per-vehicle override `sensors.zed.stream_imu_rpy`):
@@ -151,11 +153,8 @@ ambient 2), GPS-denied by default (ZED VIO + LW20 + PMW3901 + baro). `./bisg vio
   keeps translation at 0, the open Stereolabs GEN_3 + IMU bug (forum thread 11361). Sim stays GEN_1 vision-only (route A/B after
   the fix 0.24 / 0.65 / 0.68 m). Still open: `set_gravity_as_origin: true` in sim (now possible, not re-tested); asset IMU orientation +
   fusion results reported upstream: stereolabs/zed-isaac-sim#62 (2026-10-23); a high-rate IMU in the extension is the only route to sim fusion
-- [ ] **Wrapper fix upstream: stereolabs/zed-ros2-wrapper#463** (2026-10-23) = `60f78bd` on our fork's `local`; once merged, move
-  `local` onto upstream (or back to a release tag) and drop the fork (ADR-011 amendment 2026-10-23)
-- [ ] **Jetson image: rebuild from the fork's `local` (`60f78bd`)** (`git submodule sync && git submodule update`, then `docker/zed/build.sh jetson`); on the real camera (400 Hz IMU) GEN_3 + fusion
-  returns SUCCESS, so the patch changes nothing there unless the SDK returns a warning code. Bench-check GEN_3 + IMU translation
-  (the forum's stuck-at-0 bug was on real hardware, SDK 5.3) before trusting it in flight
+- [x] **Wrapper fix upstream: stereolabs/zed-ros2-wrapper#463** merged, in release `v5.6.0`: the submodule is upstream again,
+  the fork only carries PRs (ADR-011 update 2026-12-02)
 - [ ] Fused cloud vs TF clocks: `fused_cloud` is stamped wall-clock now, the wrapper's TF with the streamed frame time (falls behind
   at ~rtf: −20 s, growing ~0.5 s per s, measured ~20 s after the wrapper started). Harmless for the map frame in Foxglove; matters for anything that looks TF up at the cloud's stamp (B17)
 - [x] **VIO drift on long flights — cause found, heading fixed, sim default changed 2026-10-26** ([vio-drift.md](vio-drift.md),
@@ -217,6 +216,26 @@ ambient 2), GPS-denied by default (ZED VIO + LW20 + PMW3901 + baro). `./bisg vio
 - [ ] MAVROS segfault ~3 s after connecting (once, 2026-10-15; the container now restarts): cause unknown
 
 ## Now — sim / host
+- [x] Outdoor world (2026-11-20): `docker/sim/outdoor.yaml` = sim.yaml in Isaac's Rivermark (`world: assets://...`, new in
+  launch.py; spawn (-2, 2, 5.86)). Opt-in: `SIM_SCENARIO=/workspace/docker/sim/outdoor.yaml ./bisg all headless`. vio_flight PASS
+  (6.8 / 2.8 / 8.1 cm) and `./bisg vio check` PASS (EV latency residual -10 ms with the Warehouse's 100 ms, velocity scale
+  1.001/1.005, EKF2 horiz max 0.055 m; /opt/docker-archive/vio_bench/20261120-211009-stallman2); RTF 0.38 with the ZED wrapper (Warehouse 0.68 same box). Its first minutes run at RTF 0.03
+  (shader compile of the new materials), so the 90 s ZED-port wait gave up: `./bisg zed up` by hand once sim is ready
+- [x] Raptor rotor geometry (2026-11-20): `build_raptor.py` rebuild is byte-identical to the committed USD/summary (CAD export
+  2026-11-14 is newer than the last Onshape edit). PX4 still used the Iris' `CA_ROTOR*` (0.30 x 0.43-0.49 m, symmetric); `raptor.params`
+  now sets the raptor's motors from `raptor_summary.json`. Warehouse: hover_stability PASS (att std < 0.1 deg), vio_flight PASS
+  (1.6 / 3.4 / 1.9 cm), `./bisg vio check` PASS (residual -5 ms, scale 0.991/0.999, EKF2 horiz 0.078 m, rtf 0.57;
+  /opt/docker-archive/vio_bench/20261120-231549-stallman2). ZED: 16 Hz wall = ~29 Hz sim, health clean, wrapper ~7 % GPU / 0.9 GB
+- [x] Raptor = Onshape "RAPTOR Whoop" / Setup (2026-11-21, read through the Onshape API, visible parts only): ZED Mini under the
+  front of the frame (was on top), LW20 4.4 cm further back, PMW3901 at its real spot (was the LW20's), four 14 cm legs (landing
+  contact; build_raptor.py adds leg-foot collision + grey struts), gimbal camera hidden in Onshape = not fitted (dropped from the
+  visual). Mounts propagated to raptor.yaml, zed.yaml `initial_base_pose`, raptor.params (EKF2_*_POS, CA_ROTOR*, EKF2_MIN_RNG 0.136),
+  spawn z 0.14. Mass 0.843 kg (placeholders). Warehouse: vio check PASS (residual +0 ms, scale 0.989/1.009, EKF2 horiz 0.071 m;
+  /opt/docker-archive/vio_bench/20261121-143528-stallman2), hover_stability 30 s PASS (att std < 0.1 deg), vio_flight PASS (2.9/2.2/1.9 cm)
+- [ ] Re-export the raptor visual: `raptor_visual.usd` is still the 2026-11-14 STEP (old legs/brackets excluded, ZED twin mesh shows
+  the new spot). Onshape → Setup → Export STEP → `cad/raptor.step`, then step_to_usd.py + build_raptor.py; drop the strut shortcut
+- [ ] `SIM_CONFIG=... ./bisg up` is ignored (SIM_CONFIG is not a conf key, so `BISG_SRC[SIM_CONFIG]` is never `environment`
+  and SIM_SCENARIO wins, launch.sh ~53); `SIM_SCENARIO=...` works
 - [ ] Not yet run in Isaac: `SIM_SCENARIO=single_iris ./bisg up gui` (window floating, chase pane, RTF with the chase camera)
 - [ ] Not yet run after the autostart fix: a plain `./bisg all headless` that starts the wrapper + RViz by itself
 - [ ] ZED twin at 15 fps (RTF 0.66) needs a depth fix before it can be the default (depth −40 mm FAIL); `launch.sh` claims an exported
@@ -258,7 +277,7 @@ ambient 2), GPS-denied by default (ZED VIO + LW20 + PMW3901 + baro). `./bisg vio
 - Phase 2: `bisg_msgs` (VehicleState/VehicleCmd/Task; `check_contract.py` reports `vehicle/state` PENDING until then),
   `bisg_bringup` launch; rebuild `bisg/ros:arm64`
 - Phase 4 assets: weigh the raptor (masses/CoM are placeholders), real thrust-plane height, Pegasus thrust curve + PX4 airframe/gains
-  for a 0.8 kg 5" whoop (the sim-only rate block in `raptor.params` is interim), `CA_ROTOR*` geometry, check the ZED mount against the
+  for a 0.8 kg 5" whoop (the sim-only rate block in `raptor.params` is interim), re-copy `CA_ROTOR*` after weighing (CoM moves), check the ZED mount against the
   camera image; site capture → `docker/sim/worlds/<site>`; scenario YAMLs `hover_check`, `square`, `survey_strip`, `inspect_structure`
 - Phase 5 hardware: L4T/CUDA record, arm64 image pulls, udev `/dev/px4`, Pixracer flash + params, `real_drone.launch.py`, bench
   checklist → feed numbers back to the vehicle model. Our Orin NX is L4T **R39.2.1** (found by the 5.1-era Jetson commit 0f33b6f,

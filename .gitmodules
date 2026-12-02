@@ -4,5 +4,4 @@
 	branch = local
 [submodule "docker/zed/zed-ros2-wrapper"]
 	path = docker/zed/zed-ros2-wrapper
-	url = https://github.com/akashshingha850/zed-ros2-wrapper.git
-	branch = local
+	url = https://github.com/stereolabs/zed-ros2-wrapper.git

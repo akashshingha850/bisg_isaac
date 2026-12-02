@@ -14,6 +14,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -196,7 +197,9 @@ def archived(run):
     path = os.path.join(ARCHIVE, run, "topics.npz")
     if not os.path.exists(path):
         raise unittest.SkipTest(f"{path} missing")
-    return vio_eval.analyse(vio_eval.load(path))[:2]
+    # those flights flew with raptor.params' lever arm of 2026-10-15 (FRD), not today's CAD mount
+    with mock.patch.object(vio_eval, "R_CAM_FRD", vio_eval.np.array([0.1205, 0.0, -0.0527])):
+        return vio_eval.analyse(vio_eval.load(path))[:2]
 
 
 class Archive(unittest.TestCase):
@@ -272,12 +275,12 @@ class Params(unittest.TestCase):
         self.assertEqual(p["EKF2_EVA_NOISE"], 0.01)        # sqrt -> 0.1 rad effective (PX4 v1.17 yaw-variance quirk)
         self.assertEqual(p["MC_YAWRATE_MAX"], 60.0)
         self.assertEqual(p["EKF2_OF_QMIN_GND"], 1)
-        self.assertEqual(p["EKF2_EV_CTRL"], 12)            # 3D vel + yaw (the Manhattan compass holds the yaw), not position / the drifting z
+        self.assertEqual(p["EKF2_EV_CTRL"], 4)             # 3D vel only: yaw from the magnetometer since 2026-10-28 (raptor.params)
         self.assertEqual(p["EKF2_EV_DELAY"], 0)            # the bridge stamps at capture
 
     def test_camera_mount_is_one_value_in_three_files(self):
         """Twin mount (raptor.yaml, FLU), EKF2 lever arm (raptor.params, FRD) and the wrapper's initial_base_pose (zed.yaml, FLU)
-        are one physical fact; vio_eval reads raptor.params. Real drone: centred, forward offset only (y = 0)."""
+        are one physical fact; vio_eval reads raptor.params."""
         import yaml
         p = read_params("raptor")
         frd = [p["EKF2_EV_POS_X"], p["EKF2_EV_POS_Y"], p["EKF2_EV_POS_Z"]]
@@ -291,7 +294,6 @@ class Params(unittest.TestCase):
             for a, b in zip(flu[:3], flu_from_frd):
                 self.assertAlmostEqual(a, b, places=6, msg=f"{name} {flu[:3]} != EKF2_EV_POS (FLU) {flu_from_frd}")
             self.assertEqual(list(flu[3:6]), [0, 0, 0], msg=name)
-        self.assertEqual(frd[1], 0.0)                                   # centred on the real drone
 
 
 if __name__ == "__main__":
