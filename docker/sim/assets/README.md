@@ -13,3 +13,7 @@ Pipeline (each step runs in the `bisg/sim:6.0.0` image, command in the script's 
    `raptor_summary.json` (numbers for the scenario: CoM, inertia, ZED/ToF mounts, rest height).
 3. Frame convention: Onshape forward = −y, left = +x, up = +z; the build rotates it to FLU.
 Masses, the thrust-plane height and the battery position in `raptor.yaml` are placeholders until the real drone is weighed.
+Source of truth for positions: Onshape "RAPTOR Whoop", assembly `Setup`, **visible parts only** (hidden = not fitted; a STEP export
+also carries hidden parts, so list them in `cad.exclude`). After a rebuild copy `raptor_summary.json` into: `raptor.yaml` mounts,
+`docker/zed/zed.yaml` `initial_base_pose`, `docker/sim/px4/raptor.params` (EKF2_*_POS, CA_ROTOR*, EKF2_MIN_RNG), spawn z in
+`sim.yaml`/`outdoor.yaml`; then `./bisg vio check` + `tests/hover_stability.py`.

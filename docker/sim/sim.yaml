@@ -30,7 +30,7 @@ ambient_light: 2.0                             # RTX ambient fill (/rtx/sceneDb/
 # worst view 82 %; ZED view brick 42 % textured, ceiling mean 9 -> 46. vio check PASS at x0.5+0, x1+2 and x0.5+2.
 # Back to Simple Room (default until 2026-10-17): world: Simple Room, light_scale: 1.0, ambient_light: null, spawn z -0.66.
 spawn:                                         # first vehicle's start pose (overrides its `position` / `yaw_deg`)
-  position: [-2.5, 0.0, 0.11]                  # world ENU m: floor 0.00 + 0.11 rest height (raptor.yaml). PX4's map origin = here
+  position: [-2.5, 0.0, 0.14]                  # world ENU m: floor 0.00 + 0.14 rest height (raptor.yaml). PX4's map origin = here
   yaw_deg: 0.0                                 # facing +x, along the hall
 
 # objects: static cuboids added to the world (world.objects, launch.py spawn_objects), e.g.

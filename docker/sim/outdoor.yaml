@@ -18,5 +18,5 @@ ambient_light: null
 # (download into isaac-cache-main), then ~20 s. Ground z 5.1..6.8 over x,y -150..150 (gentle slope, roofs at 9.5 in the
 # NE corner). Around the spawn: x -6..6, y -6..6 ground 5.70..5.97, open sky overhead.
 spawn:
-  position: [-2.0, 2.0, 5.86]                  # ground 5.75 + 0.11 rest height (raptor.yaml)
+  position: [-2.0, 2.0, 5.89]                  # ground 5.75 + 0.14 rest height (raptor.yaml)
   yaw_deg: 0.0

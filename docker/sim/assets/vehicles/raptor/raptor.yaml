@@ -6,13 +6,18 @@
 cad:
   raw_usd: raptor_visual.usd           # step_to_usd.py output (docker/sim/tools/step_to_usd.py), copied next to this file
   rotate_z_deg: 90
-  exclude: [ZEDMSTEP]                  # CAD parts (name substring) left out of the visual: the ZED twin brings its own mesh
+  exclude: [ZEDMSTEP, v1_1, _h7, CameraMainMount]   # CAD parts (name substring) left out of the visual: the ZED twin brings its
+                                       # own mesh; v1_1 = the old top ZED bracket; _h7 = the old 9.7 cm legs (build_raptor.py draws the
+                                       # 14 cm legs as struts); CameraMainMount = the gimbal camera, hidden (not fitted) in Onshape.
+                                       # shortcut: raptor_visual.usd is still the 2026-11-14 export (ZED on top, no legs); the
+                                       # numbers below follow Onshape "RAPTOR Whoop" / Setup (2026-11-12). Re-export Setup as STEP
+                                       # to cad/raptor.step and rerun step_to_usd.py to get the new visual.
 
 # Motors in PX4 quad-X order (rotor0..3 = motor 1..4: front-right, rear-left, front-left, rear-right); spin direction is the
 # Pegasus default [-1,-1,1,1] = PX4's. Positions fitted to the 4 duct holes of the frame (inner radius 68.6 mm => 5" props):
 # centres at fwd 0.0431/0.1832, left -0.0315/0.1700.
 motors:
-  z: -0.05                              # thrust plane height. PLACEHOLDER: prop/motor are not in the CAD (duct skirt spans -0.155..-0.058)
+  z: -0.05                              # thrust plane height. PLACEHOLDER: prop/motor are not in the CAD (frame plates -0.058..-0.018)
   positions:                            # [fwd, left]
     - [0.1832, -0.0315]                 # rotor0  front-right
     - [0.0431,  0.1700]                 # rotor1  rear-left
@@ -20,19 +25,30 @@ motors:
     - [0.0431, -0.0315]                 # rotor3  rear-right
   rotor_mass: 0.002                     # kg, only the spinning placeholder; the motor's real mass is in `mass_groups`
 
-# Collision proxy: one solid cylinder per duct (the real landing contact is the duct rim). Not rendered.
+# Collision proxy: one solid cylinder per duct (frame plates only) + one foot per leg (the landing contact). Not rendered.
 collision:
   duct_radius: 0.072
-  z_bottom: -0.155
+  z_bottom: -0.058
   z_top: -0.018
+  leg_foot_radius: 0.012              # small cylinder at the bottom tip of each U-shaped leg
+  leg_foot_height: 0.02
+  legs:                               # [fwd, left, bottom z], Onshape Setup "Part 1 <4,6,7,8>" bboxes (bottom -7.871 in)
+    - [0.2253, -0.0722, -0.1999]
+    - [0.2251,  0.2112, -0.1999]
+    - [0.0002,  0.2090, -0.1999]
+    - [0.0001, -0.0700, -0.1999]
 
 # PLACEHOLDER masses (kg) and boxes [fwd, left, up size, m] — weigh the real drone and replace (Phase 4, docs/hardware.md).
 # The script sums these into total mass, centre of mass and the diagonal inertia (boxes + parallel axis).
 mass_groups:
   - {name: frame+ducts,  mass: 0.150, centre: [0.1131, 0.0693, -0.090], size: [0.294, 0.368, 0.100]}
   - {name: jetson,       mass: 0.090, centre: [0.1340, 0.0780, -0.093], size: [0.058, 0.041, 0.018]}
-  - {name: zed_mini,     mass: 0.063, centre: [0.2450, 0.0700, -0.002], size: [0.030, 0.125, 0.027]}
-  - {name: lw20,         mass: 0.020, centre: [0.0600, 0.0715, -0.065], size: [0.030, 0.030, 0.050]}
+  - {name: zed_mini,     mass: 0.063, centre: [0.2477, 0.0769, -0.0776], size: [0.030, 0.125, 0.027]}   # under the frame, Onshape bbox
+  - {name: lw20,         mass: 0.020, centre: [0.0164, 0.0691, -0.0676], size: [0.020, 0.030, 0.050]}   # Onshape bbox
+  - {name: leg_fr,       mass: 0.010, centre: [0.2253, -0.0722, -0.129], size: [0.100, 0.100, 0.142]}
+  - {name: leg_fl,       mass: 0.010, centre: [0.2251,  0.2112, -0.129], size: [0.100, 0.100, 0.142]}
+  - {name: leg_rl,       mass: 0.010, centre: [0.0002,  0.2090, -0.129], size: [0.100, 0.100, 0.142]}
+  - {name: leg_rr,       mass: 0.010, centre: [0.0001, -0.0700, -0.129], size: [0.100, 0.100, 0.142]}
   - {name: battery_fc,   mass: 0.340, centre: [0.1131, 0.0693, -0.040], size: [0.100, 0.040, 0.030]}   # battery + FC + ESC + wiring: location unknown
   - {name: motor_fr,     mass: 0.035, centre: [0.1832, -0.0315, -0.050], size: [0.030, 0.030, 0.030]}
   - {name: motor_rl,     mass: 0.035, centre: [0.0431,  0.1700, -0.050], size: [0.030, 0.030, 0.030]}
@@ -41,16 +57,17 @@ mass_groups:
 
 # Sensor mounts, CAD-FLU, for the scenario YAML (the script converts them to body-frame offsets).
 sensors:
-  zed_camera_link: [0.2450, 0.0693, -0.002]   # centre of the ZED M body in the CAD
-  tof: [0.0600, 0.0715, -0.090]               # Lightware LW20 bottom face
+  zed_camera_link: [0.2477, 0.0769, -0.0776]  # centre of the ZED M body, under the front of the frame (Onshape Setup 2026-11-12)
+  tof: [0.0164, 0.0691, -0.0925]              # Lightware LW20 bottom face (Onshape)
+  flow: [0.0517, 0.0692, -0.0742]             # PMW3901 lens bottom face (Onshape "Optical Flow" Part 3)
 
 # --- the raptor as a scenario vehicle (read by the launcher through docker/sim/sim.yaml `vehicle:`; build_raptor.py ignores it) ----
-# Mounts are the body-frame offsets from raptor_summary.json (CoM = body origin); rest height 0.100 m above the duct rims.
+# Mounts are the body-frame offsets from raptor_summary.json (CoM = body origin); rest height 0.136 m above the leg feet.
 vehicles:
   - id: 0
     model: raptor                      # label only: the USD is set by paths.drone / usd_path (launch.py resolve_vehicle_usd)
     usd_path: null                     # the drone USD is `model:` in docker/sim/sim.yaml
-    position: [0.0, 0.0, 0.11]         # body origin = CoM, 0.100 m above the duct rims (on a z=0 floor; sim.yaml `spawn:` wins)
+    position: [0.0, 0.0, 0.14]         # body origin = CoM, 0.136 m above the leg feet (on a z=0 floor; sim.yaml `spawn:` wins)
     yaw_deg: 0.0
     ros2:
       enabled: true
@@ -60,8 +77,8 @@ vehicles:
     sensors:
       zed:
         enabled: true
-        mount_xyz_rpy: [0.1205, 0.0, 0.0527, 0, 0, 0]      # base_link -> zed_camera_link, relative to the CoM: on the centreline (real drone:
-                                                            # centred, forward offset only; y was the placeholder CoM's -1.1 mm)
+        mount_xyz_rpy: [0.1246, 0.0061, -0.0137, 0, 0, 0]  # base_link -> zed_camera_link, relative to the CoM (raptor_summary.json):
+                                                            # under the front of the frame (Onshape 2026-11-12), 7.6 mm left of the frame centre
         baseline: 0.063
         resolution: [1280, 720]
         fps: 30.0
@@ -69,15 +86,15 @@ vehicles:
         depth_range: [0.1, 15.0]
       tof:                             # Lightware LW20/C under the frame, facing down
         enabled: true
-        mount_xyz: [-0.0645, 0.0011, -0.0353]               # LW20 bottom face relative to the CoM
+        mount_xyz: [-0.1067, -0.0017, -0.0286]              # LW20 bottom face relative to the CoM
         min_m: 0.05
         max_m: 100.0
         rate_hz: 50.0
         noise_std_m: 0.01
       optical_flow:                    # Holybro PMW3901 under the frame, facing down (docker/sim/launcher/range_flow.py -> PX4 HIL_OPTICAL_FLOW)
         enabled: true                  # EKF2 fuses it (EKF2_OF_CTRL defaults to 1), as on a Pixracer with the sensor attached
-        mount_xyz: [-0.0645, 0.0011, -0.0353]               # PLACEHOLDER: the CAD has no PMW3901, so it shares the LW20's spot. ~7.5 cm
-                                                            # above the floor when landed, under the 8 cm min_m: quality 0 until takeoff
+        mount_xyz: [-0.0714, -0.0016, -0.0103]              # PMW3901 lens relative to the CoM (Onshape "Optical Flow"); ~12.6 cm above
+                                                            # the floor when landed (over the 8 cm min_m: valid on the ground)
         min_m: 0.08
         max_m: 5.0                     # beyond this the sensor reports quality 0
         rate_hz: 50.0
