@@ -15,7 +15,8 @@
 #   ./bisg drone up|down|status|logs|check|build   the real drone (Jetson, or a USB ZED Mini on the workstation): MAVROS on the Pixracer + the ZED stack
 #   ./bisg tailscale up|login [--qr]|status|ip|logs|down|logout  reach this host from another network (Tailscale node, docs/remote-access.md)
 #   ./bisg bag [status]|enable|disable|start [PROFILE]|stop|list|info|play   rosbag2 (MCAP) recording for debugging (docker/ros/bag.yaml)
-#   ./bisg debug report|px4 <cmd>|mavlink|topics|hz T|echo T|perf|kitlog|ports|gpu|versions|dds|clean-cache
+#   ./bisg test [host]                  unit tests, no sim needed; failures printed, full logs in logs/test/ (host = no containers)
+#   ./bisg debug report|errors|px4 <cmd>|mavlink|topics|hz T|echo T|perf|kitlog|ports|gpu|versions|dds|clean-cache
 #   ./bisg raptor sync [--force]   re-export the raptor CAD from Onshape (hidden parts skipped; no-op if unchanged) and rebuild its USDs (docker/sim/assets/README.md)
 #   ./bisg check                        host preflight only (scripts/check_env.sh)
 set -euo pipefail
@@ -23,6 +24,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 case "${1:-}" in
   setup) shift; exec "$HERE/scripts/setup.sh" "$@";;
   check) exec "$HERE/scripts/check_env.sh";;
+  test) shift; exec "$HERE/scripts/test.sh" "$@";;
   zed) shift; exec "$HERE/scripts/zed.sh" "$@";;
   vio) shift; exec "$HERE/scripts/vio.sh" "$@";;
   drone) shift; exec "$HERE/scripts/drone.sh" "$@";;
@@ -33,6 +35,6 @@ case "${1:-}" in
   debug) shift; exec "$HERE/scripts/debug.sh" "$@";;
   bag) shift; exec "$HERE/scripts/bag.sh" "$@";;
   info) shift; exec "$HERE/scripts/info.sh" "$@";;
-  -h|--help|help|"") sed -n 2,20p "$0";;
+  -h|--help|help|"") sed -n 2,21p "$0";;
   *) exec "$HERE/scripts/launch.sh" "$@";;
 esac

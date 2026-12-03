@@ -2,6 +2,7 @@
 # Diagnostics for the sim stack. Usually called through ./bisg debug <cmd>.
 #
 #   debug.sh report                 collect host/container/PX4/ROS state into logs/debug_<ts>/ (+ .tar.gz)
+#   debug.sh errors [N]             error/traceback lines of every bisg container, last N each (default 15)
 #   debug.sh px4 <cmd...>           run a PX4 shell command in the running SITL (e.g. commander status, ekf2 status, param show EKF2_EV*)
 #   debug.sh mavlink [PORT]         pymavlink heartbeat probe from the host (default 14550 GCS link)
 #   debug.sh topics | hz TOPIC | echo TOPIC     ROS 2 graph via the ros container (starts it if needed)
@@ -13,7 +14,7 @@
 set -euo pipefail
 . "$(dirname "$0")/_common.sh"
 
-usage(){ sed -n 2,12p "$0"; }
+usage(){ sed -n 2,13p "$0"; }
 PX4BIN=/opt/PX4-Autopilot/build/px4_sitl_default/bin
 
 need_sim(){ container_running "$SIM_NAME" || die "$SIM_NAME is not running (./bisg up)"; }
@@ -102,6 +103,17 @@ cmd_dds(){
 cmd_clean_cache(){ compose "${ALL_PROFILES[@]}" down >/dev/null 2>&1 || true; docker volume rm bisg_isaac-cache-main bisg_isaac-cache-compute bisg_isaac-cache-kit 2>/dev/null && ok "shader/compute caches removed (next boot is slower)" || warn "nothing removed"; }
 cmd_clean_all(){ read -r -p "Delete ALL bisg volumes (caches, downloaded assets, logs)? [y/N] " a; [[ $a == y ]] || exit 0; compose "${ALL_PROFILES[@]}" down -v --remove-orphans; ok "volumes removed"; }
 
+cmd_errors(){
+  local n="${1:-15}" c hits names
+  names=$(docker ps -a --filter name=bisg- --format '{{.Names}}')
+  [[ -n $names ]] || { warn "no bisg containers"; return 0; }
+  for c in $names; do
+    hits=$(docker logs "$c" 2>&1 | grep -E '\[([Ee]rror|[Ff]atal|ERROR|FATAL)\]|\b(ERROR|FATAL)\b|Traceback|^[A-Za-z_.]*(Error|Exception):|\[terminate_bt\]' || true)
+    echo "### $c [$(docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}}' "$c")] $(grep -c . <<<"$hits" || true) error lines"
+    if [[ -n $hits ]]; then tail -n "$n" <<<"$hits" | cut -c1-240; fi
+  done
+}
+
 cmd_report(){
   local ts; ts=$(date +%Y%m%d_%H%M%S); local d="$ROOT/logs/debug_${ts}"; mkdir -p "$d"
   info "collecting into $d"
@@ -112,6 +124,8 @@ cmd_report(){
   sed 's/^\(.*TOKEN.*=\).*/\1<redacted>/' "$ENV_FILE" > "$d/env.txt" 2>/dev/null || true
   cp -r "$CONF_DIR" "$d/config" 2>/dev/null || true
   for c in "$SIM_NAME" "bisg-mavros-${DRONE_ID}" "$ROS_NAME"; do docker logs "$c" > "$d/$c.log" 2>&1 || true; done
+  ( cmd_errors 40 ) > "$d/errors.txt" 2>&1 || true
+  cp -r "$ROOT/logs/test" "$d/test" 2>/dev/null || true
   ( cmd_ports ) > "$d/ports.txt" 2>&1 || true
   ( cmd_dds ) > "$d/dds.txt" 2>&1 || true
   ( cmd_perf ) > "$d/perf.txt" 2>&1 || true
@@ -124,11 +138,11 @@ cmd_report(){
   cp "$ROOT/docker/sim/configs/"*.yaml "$d/" 2>/dev/null || true
   tar -czf "$d.tar.gz" -C "$ROOT/logs" "debug_${ts}"
   ok "report: $d.tar.gz  ($(du -h "$d.tar.gz" | cut -f1))"
-  echo "  quick look: $d/versions.txt, $d/${SIM_NAME}.log, $d/px4_status.txt, $d/kitlog_summary.txt"
+  echo "  quick look: $d/errors.txt, $d/versions.txt, $d/${SIM_NAME}.log, $d/px4_status.txt, $d/kitlog_summary.txt"
 }
 
 case "${1:-}" in
-  report) cmd_report;; px4) shift; cmd_px4 "$@";; mavlink) shift; cmd_mavlink "$@";; topics) cmd_topics;; hz) cmd_hz "$2";; echo) cmd_echo "$2";;
+  report) cmd_report;; errors) shift; cmd_errors "$@";; px4) shift; cmd_px4 "$@";; mavlink) shift; cmd_mavlink "$@";; topics) cmd_topics;; hz) cmd_hz "$2";; echo) cmd_echo "$2";;
   kitlog) shift; cmd_kitlog "$@";; perf) cmd_perf;; ports) cmd_ports;; gpu) cmd_gpu;; versions) cmd_versions;; dds) cmd_dds;;
   clean-cache) cmd_clean_cache;; clean-all) cmd_clean_all;; -h|--help|help|"") usage;; *) die "unknown command: $1";;
 esac

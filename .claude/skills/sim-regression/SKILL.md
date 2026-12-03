@@ -8,7 +8,7 @@ description: "Tests and gates: `./bisg smoke`, `tests/vio_flight.py`, `tests/zed
 ## Run
 - **No runner yet**: `tests/run.py` and `tests/scenarios/` are Phase 8 and do not exist. Today every test is run by hand (below); do not call the runner.
 - Planned: `python3 tests/run.py --profile sim-headless --junit out/junit.xml`, one scenario = stack up → ready → mission → asserts → down; budget cold ≤ 8 min, warm ≤ 3 min.
-- No sim needed: `./bisg zed test` (ZED compiler + bridge on fake topics), after any ZED-stack change.
+- No sim needed: `./bisg test` (all unit tests + the bridge on fake topics; `./bisg test host` = host only, seconds; logs in `logs/test/`). Run it after any change; `./bisg zed test` is the same command. First look at a broken run: `./bisg debug errors`.
 - VIO calibration verdict on this machine: `./bisg vio check` (~7 min), after any EKF2 overlay / zed.yaml odometry or restamp change; full ablation `./bisg vio bench` (`docs/vio.md`). For "is this difference real?" across seeds/flights use skill `statistical-analyst`.
 - Margins: the sim runs at ~0.5-0.6x real time; time-based asserts must allow for it.
 

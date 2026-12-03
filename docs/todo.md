@@ -7,6 +7,10 @@ Defects with causes: [bugs.md](bugs.md).
 ambient 2), GPS-denied by default (ZED VIO + LW20 + PMW3901 + baro). `./bisg vio check` / `vio bench` PASS there
 ([vio-campaign.md](vio-campaign.md)); `restamp_latency_ms` 100 on Workstation A. Kinetix flies whole-room tours on it.
 
+## Done 2026-12-03 — one test command, error scan
+- [x] `./bisg test [host]` (`scripts/test.sh`) and `./bisg debug errors`; new tests for scenario files, PX4 param files, bag profiles
+  ([debugging.md](debugging.md)). Not covered yet: config layering in `scripts/_common.sh`, the launcher beyond scenario loading.
+
 ## Open 2026-11-13 — raptor.usd fails `usdchecker`
 - [ ] `rotor0..3` author `diagonalInertia` without `principalAxes` (`build_raptor.py`), and the CAD meshes' `materialBind` subsets
   are `unrestricted` (CAD converter). Isaac loads it anyway; fix the rotor one in `build_raptor.py`.
